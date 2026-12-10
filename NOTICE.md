@@ -1,10 +1,10 @@
-# Notices for Eclipse Dataspace DCP
+# Notices for Eclipse Dataplane Signaling
 
 This content is produced and maintained by the Eclipse Data Plane Signaling project.
 
 ## Trademarks
 
-Eclipse Decentralized Claims Protocol is a trademark of the Eclipse Foundation.
+Eclipse Dataplane Signaling is a trademark of the Eclipse Foundation.
 
 ## Copyright
 
@@ -21,7 +21,7 @@ This specification project repository uses the following license:
 ## Source Code
 
 The project maintains the following source code repositories
-in the GitHub organization [https://github.com/eclipse-dataspace-dcp:](https://github.com/eclipse-dataplane-signaling)
+in the GitHub organization [https://github.com/eclipse-dataplane-signaling](https://github.com/eclipse-dataplane-signaling):
 
 * https://github.com/eclipse-dataplane-signaling/dataplane-signaling
 * https://github.com/eclipse-dataplane-signaling/best-practices
