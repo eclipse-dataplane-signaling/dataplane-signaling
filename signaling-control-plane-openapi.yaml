@@ -6,6 +6,9 @@ info:
     This specification contains all mandatory and optional endpoints for the [Dataplane Signaling Protocol (DPS)](https://eclipse-dataplane-signaling.github.io/dataplane-signaling/HEAD/)
     to be implemented by the control-plane.
     It is based on OpenAPI 3.1.2 and uses JSON Schema for data modeling.
+
+    This document is non-normative. The specification text and the JSON schemas are normative; in case of
+    conflict, the specification text takes precedence, followed by the JSON schemas.
   version: 1.0-RC4
   title: Dataplane Signaling Protocol DPS
   license:

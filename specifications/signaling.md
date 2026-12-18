@@ -324,6 +324,24 @@ The [=Data Flow=] API comprises separate [=Data Plane=] and [=Control Plane=] en
 All endpoint URLs in this specification are relative. The base URL MUST use the HTTPS scheme. The base URL is
 implementation-specific and can include additional context information such as a sub-path that indicates a version.
 
+## Schemas and API Descriptions
+
+Each message defined in this specification, including the [registration](#registration) messages, has a JSON Schema
+linked from its definition. The JSON schemas are normative: a message MUST validate against its JSON schema.
+
+The endpoints defined in this specification are also described by two OpenAPI documents:
+
+- [Data Plane API](./api/data-plane/) ([YAML](./signaling-data-plane-openapi.yaml)): the endpoints implemented by the
+  [=Data Plane=], including the optional [Control Plane registration](#control-plane-registration) endpoints.
+- [Control Plane API](./api/control-plane/) ([YAML](./signaling-control-plane-openapi.yaml)): the endpoints implemented
+  by the [=Control Plane=], including the optional [Data Plane registration](#data-plane-registration) endpoints.
+
+The OpenAPI documents are non-normative and are provided for convenience, for example to generate client and server
+code.
+
+If this specification text, a JSON schema and an OpenAPI document conflict, this specification text takes precedence,
+followed by the JSON schema.
+
 ## Data Plane Endpoint
 
 The Data Plane Endpoint is used by the [=Control Plane=] to manage [=Data Flows=].
