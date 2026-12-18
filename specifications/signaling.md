@@ -65,16 +65,17 @@ The [=Data Flow=] state machine is defined by the following states and transitio
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Preparing: Prepare (Control Plane)
-    [*] --> Starting: Start (Control Plane)
-    Preparing --> Prepared
-    Prepared --> Starting
-    Starting --> Started
-    Started --> Suspended
-    Started --> Completed
-    Suspended --> Started
-    Completed --> [*]
-    Terminated --> [*]
+    [*] --> INITIALIZED
+    INITIALIZED --> PREPARING: Prepare (Control Plane)
+    INITIALIZED --> STARTING: Start (Control Plane)
+    PREPARING --> PREPARED
+    PREPARED --> STARTING
+    STARTING --> STARTED
+    STARTED --> SUSPENDED
+    STARTED --> COMPLETED
+    SUSPENDED --> STARTED
+    COMPLETED --> [*]
+    TERMINATED --> [*]
 ```
 
 Note: Any state can transition to `TERMINATED` (Not shown for simplicity)
@@ -107,14 +108,15 @@ state. In these cases, the transitions happen synchronously and can be represent
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Prepared: Prepare (Control Plane)
-    [*] --> Started: Start (Control Plane)
-    Prepared --> Started
-    Started --> Suspended
-    Started --> Completed
-    Suspended --> Started
-    Completed --> [*]
-    Terminated --> [*]
+    [*] --> INITIALIZED
+    INITIALIZED --> PREPARED: Prepare (Control Plane)
+    INITIALIZED --> STARTED: Start (Control Plane)
+    PREPARED --> STARTED
+    STARTED --> SUSPENDED
+    STARTED --> COMPLETED
+    SUSPENDED --> STARTED
+    COMPLETED --> [*]
+    TERMINATED --> [*]
 ```
 
 Note: Any state can transition to `TERMINATED` (Not shown for simplicity)
