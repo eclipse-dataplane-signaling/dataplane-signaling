@@ -1,27 +1,16 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://w3id.org/dspace-sig/v1.0/AuthorizationEntry.schema.json",
   "type": "object",
   "title": "AuthorizationEntry",
+  "description": "An authorization object. The type property identifies an authorization profile; additional properties are defined by that profile.",
+  "required": ["type"],
   "properties": {
     "type": {
       "type": "string",
-      "description": "The authorization profile",
+      "description": "The authorization profile, as defined in the Data Plane Signaling Profiles specification",
       "examples": ["oauth2_client_credentials"]
-    },
-    "tokenEndpoint": {
-      "type": "string",
-      "description": "The token endpoint to be used for obtaining access tokens",
-      "examples": ["https://auth.example.com/oauth2/token"]
-    },
-    "clientId": {
-      "type": "string",
-      "description": "The client ID for the authorization profile",
-      "examples": ["123456789"]
-    },
-    "clientSecret": {
-      "type": "string",
-      "description": "The client secret for the authorization profile",
-      "examples": ["s3cr3t"]
     }
-  }
+  },
+  "additionalProperties": true
 }

@@ -1,8 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://w3id.org/dspace-sig/v1.0/DataPlaneRegistrationMessage.schema.json",
   "type": "object",
   "title": "DataPlaneRegistrationMessage",
-  "required": ["dataplaneId", "endpoint", "profiles", "authorization"],
+  "required": ["dataplaneId", "endpoint", "profiles"],
   "properties": {
     "dataplaneId": {
       "type": "string",
@@ -17,14 +18,15 @@
     },
     "profiles": {
       "type": "array",
-      "description": "A list of transfer profiles supported by the data plane",
+      "description": "A list of one or more transfer profiles supported by the data plane",
+      "minItems": 1,
       "items": {
         "type": "string",
         "description": "The flow transfer profile",
-        "examples": ["com.test.http-pull"]
+        "examples": ["https://w3id.org/dspace-sig/profile/http-pull"]
       },
       "examples": [
-        ["com.test.http-pull", "com.test.mqtt-push-com.test.mqtt"]
+        ["https://w3id.org/dspace-sig/profile/http-pull", "https://w3id.org/dspace-sig/profile/http-push"]
       ]
     },
     "authorization": {
@@ -33,7 +35,8 @@
     },
     "labels": {
       "type": "array",
-      "description": "an array of one of more strings corresponding to labels associated with the data plane",
+      "description": "an array of one or more strings corresponding to labels associated with the data plane",
+      "minItems": 1,
       "items": {
         "type": "string"
       },
