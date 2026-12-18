@@ -3,10 +3,10 @@ servers:
   - url: https://example.com/signaling/v1
 info:
   description: |-
-    This specification contains all mandatory and optional endpoints for the [Dataplane Signaling Protocol (DPS)](https://github.com/eclipse-dataplane-signaling/dataplane-signaling/blob/main/docs/signaling.md)
+    This specification contains all mandatory and optional endpoints for the [Dataplane Signaling Protocol (DPS)](https://eclipse-dataplane-signaling.github.io/dataplane-signaling/HEAD/)
     to be implemented by the control-plane.
     It is based on OpenAPI 3.1.2 and uses JSON Schema for data modeling.
-  version: 0.0.1
+  version: 1.0-RC4
   title: Dataplane Signaling Protocol DPS
   license:
     name: Apache 2.0
@@ -15,8 +15,8 @@ tags:
   - name: Control plane endpoints
     description: All endpoints that must be implemented by the control plane
     externalDocs:
-      description: Find out more about our store
-      url: 'https://github.com/eclipse-dataplane-signaling/dataplane-signaling/blob/main/docs/signaling.md#control-plane-endpoint'
+      description: Find out more
+      url: 'https://eclipse-dataplane-signaling.github.io/dataplane-signaling/HEAD/#control-plane-endpoint'
   - name: Data Plane Registration
     description: Data plane registration endpoints, to be implemented by the control plane. Note that these endpoints are OPTIONAL, but either NONE or ALL must be implemented.
 paths:
@@ -46,6 +46,7 @@ paths:
               $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
             example:
               messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+              dataFlowId: 93a78371-7891-495e-afb5-9b11ac6b1e94
               state: PREPARED
       responses:
         '200':
@@ -80,6 +81,7 @@ paths:
               $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
             example:
               messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+              dataFlowId: 93a78371-7891-495e-afb5-9b11ac6b1e94
               state: STARTED
       responses:
         '200':
@@ -114,6 +116,7 @@ paths:
               $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
             example:
               messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+              dataFlowId: 93a78371-7891-495e-afb5-9b11ac6b1e94
               state: COMPLETED
       responses:
         '200':
@@ -151,6 +154,7 @@ paths:
               $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
             example:
               messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+              dataFlowId: 93a78371-7891-495e-afb5-9b11ac6b1e94
               state: STARTED
               error: Unrecoverable wire protocol error
       responses:
@@ -211,6 +215,7 @@ paths:
         '400':
           description: Bad Request - invalid input, invalid object state or missing required parameters
 
+  /dataplanes/{dataplaneId}:
     delete:
       tags:
         - Data Plane Registration
@@ -234,4 +239,4 @@ paths:
 
 externalDocs:
   description: Find out more about Dataplane Signaling Protocol
-  url: 'https://github.com/eclipse-dataplane-signaling/dataplane-signaling/blob/main/docs/signaling.md'
+  url: 'https://eclipse-dataplane-signaling.github.io/dataplane-signaling/HEAD/'

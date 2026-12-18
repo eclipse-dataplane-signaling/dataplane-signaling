@@ -3,10 +3,10 @@ servers:
   - url: https://example.com/signaling/v1
 info:
   description: |-
-    This specification contains all mandatory and optional endpoints for the [Dataplane Signaling Protocol (DPS)](https://github.com/eclipse-dataplane-signaling/dataplane-signaling/blob/main/docs/signaling.md)
+    This specification contains all mandatory and optional endpoints for the [Dataplane Signaling Protocol (DPS)](https://eclipse-dataplane-signaling.github.io/dataplane-signaling/HEAD/)
     to be implemented by the data-plane.
     It is based on OpenAPI 3.1.2 and uses JSON Schema for data modeling.
-  version: 0.0.1
+  version: 1.0-RC4
   title: Dataplane Signaling Protocol DPS
   license:
     name: Apache 2.0
@@ -16,7 +16,7 @@ tags:
     description: Endpoints that must be implemented by the data plane
     externalDocs:
       description: Find out more
-      url: 'https://github.com/eclipse-dataplane-signaling/dataplane-signaling/blob/main/docs/signaling.md#data-plane-endpoint'
+      url: 'https://eclipse-dataplane-signaling.github.io/dataplane-signaling/HEAD/#data-plane-endpoint'
   - name: Control Plane Registration
     description: Control plane registration endpoints, to be implemented by the data plane. Note that these endpoints are OPTIONAL, but either NONE or ALL must be implemented.
 paths:
@@ -26,11 +26,11 @@ paths:
         - Data plane endpoints
       summary: Prepare a DataFlow
       description: |
-        The `prepare` request signals to the [=Data Plane=] to initialize a [=Data Flow=] and any resources required for
+        The `prepare` request signals to the data plane to initialize a data flow and any resources required for
         data transfer. The request results in a state machine transition to PREPARING or PREPARED. If the state machine
-        transitions to PREPARING, the [=Data Plane=] MUST return HTTP 202 Accepted with the `Location` header set to the
-        [data flow status relative URL](#status) and a message body containing a `DataFlowStatusMessage`. If the state
-        machine transitions to PREPARED, the [=Data Plane=] MUST return HTTP 200 OK and a `DataFlowStatusMessage`.
+        transitions to PREPARING, the data plane MUST return HTTP 202 Accepted with the `Location` header set to the
+        data flow status relative URL (`/dataflows/{id}/status`) and a message body containing a `DataFlowStatusMessage`.
+        If the state machine transitions to PREPARED, the data plane MUST return HTTP 200 OK and a `DataFlowStatusMessage`.
       operationId: prepareDataFlow
       responses:
         '200':
@@ -41,6 +41,7 @@ paths:
                 $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
               example:
                 messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+                dataFlowId: flow-1234
                 state: PREPARED
         '202':
           description: Request received, DataFlow preparation in progress
@@ -57,10 +58,10 @@ paths:
                 $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
               example:
                 messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+                dataFlowId: flow-1234
                 state: PREPARING
         '400':
-          description: Bad Request - invalid input, invalid object state or missing required parameters, supplying the
-            dataAddress on consumer-pull transfers
+          description: Bad Request - invalid input, invalid object state or missing required parameters
       requestBody:
         description: DataFlow preparation request
         required: true
@@ -75,10 +76,10 @@ paths:
         - Data plane endpoints
       summary: Notify a consumer data plane that a transfer has been started
       description: |
-        The `started` request signals to the consumer [=Data Plane=] that a data transmission has begun. For pull
-        transfers this indicates the consumer [=Data Plane=] may transmit data. For push transfers this
+        The `started` request signals to the consumer data plane that a data transmission has begun. For pull
+        transfers this indicates the consumer data plane may fetch data. For push transfers this
         indicates the provider has already begun sending data. The request results in a state machine transition to
-        STARTED and the Data Plane MUST return HTTP 200 OK and a `DataFlowStatusMessage`.
+        STARTED and the data plane MUST return HTTP 200 OK. This signal occurs exclusively on the consumer side.
 
       operationId: notifyStarted
       parameters:
@@ -93,13 +94,13 @@ paths:
         '200':
           description: Signals to a data plane that the data transmission has been started normally.
         '400':
-          description: Bad Request - invalid input, invalid object state or missing required parameters, omitting the
-            dataAddress on consumer-pull transfers or supplying a dataAddress on provider-push transfers.
+          description: Bad Request - invalid input, invalid object state or missing required parameters, supplying a
+            dataAddress on provider-push transfers.
         '404':
           description: Not Found - data flow with specified ID does not exist
       requestBody:
-        description: Notify consumer data plane about started transfer. Required for consumer pull transfers.
-        required: false
+        description: Notify consumer data plane about started transfer. The dataAddress MUST be omitted for provider-push transfers.
+        required: true
         content:
           application/json:
             schema:
@@ -111,11 +112,11 @@ paths:
         - Data plane endpoints
       summary: Start a DataFlow (provider side)
       description: |
-        The `start` request signals to the [=Data Plane=] to begin a data transfer. The request results in a state
-        machine transition to STARTING or STARTED. If the state machine transitions to STARTING, the [=Data Plane=] MUST
-        return HTTP 202 Accepted with the `Location` header set to the [data flow status relative URL](#status) and a
-        message body containing a `DataFlowStatusMessage`. If the state machine transitions to STARTED, the Data
-        Plane MUST return HTTP 200 OK and a `DataFlowStatusMessage`.
+        The `start` request signals to the provider data plane to begin a data transfer. The request results in a state
+        machine transition to STARTING or STARTED. If the state machine transitions to STARTING, the data plane MUST
+        return HTTP 202 Accepted with the `Location` header set to the data flow status relative URL
+        (`/dataflows/{id}/status`) and a message body containing a `DataFlowStatusMessage`. If the state machine
+        transitions to STARTED, the data plane MUST return HTTP 200 OK and a `DataFlowStatusMessage`.
       operationId: startDataFlow
       requestBody:
         description: DataFlow start request
@@ -134,6 +135,7 @@ paths:
                 $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
               example:
                 messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+                dataFlowId: flow-1234
                 state: STARTED
                 dataAddress:
                   '@type': DataAddress
@@ -161,10 +163,11 @@ paths:
                 $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
               example:
                 messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+                dataFlowId: flow-1234
                 state: STARTING
         '400':
-          description: Bad Request - invalid input, invalid object state or missing required parameters, supplying a
-            dataAddress in consumer-pull transfers or omitting the dataAddress in provider-push transfers
+          description: Bad Request - invalid input, invalid object state or missing required parameters, a data flow
+            with the same dataFlowId already exists, or supplying a dataAddress in consumer-pull transfers
         '404':
           description: Not Found - data flow with specified ID does not exist
 
@@ -207,7 +210,7 @@ paths:
         - Data plane endpoints
       summary: Resume a DataFlow
       description: |
-        The suspend request signals to the data plane to resume a suspended data transfer.
+        The resume request signals to the data plane to resume a suspended data transfer.
       operationId: resumeDataFlowById
       requestBody:
         required: true
@@ -234,6 +237,7 @@ paths:
                 $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusMessage.schema.json'
               example:
                 messageId: b1d5f9e2-3c4b-4f7a-9c3e-2f1e5d6c7b8a
+                dataFlowId: flow-1234
                 state: STARTED
         '400':
           description: Bad Request - invalid input, invalid object state or missing required parameters
@@ -297,6 +301,7 @@ paths:
               schema:
                 $ref: 'https://w3id.org/dspace-sig/v1.0/DataFlowStatusResponseMessage.schema.json'
               example:
+                dataFlowId: flow-1234
                 state: PREPARING
         '400':
           description: Bad Request - invalid input, invalid object state or missing required parameters
@@ -349,6 +354,7 @@ paths:
         '400':
           description: Bad Request - invalid input, invalid object state or missing required parameters
 
+  /controlplanes/{controlplaneId}:
     delete:
       tags:
         - Control Plane Registration
@@ -367,9 +373,9 @@ paths:
         '400':
           description: Bad Request - invalid input, invalid object state or missing required parameters
         '404':
-          description: Not Found - data plane with specified ID does not exist
+          description: Not Found - control plane with specified ID does not exist
 
 
 externalDocs:
   description: Find out more about Dataplane Signaling Protocol
-  url: 'https://github.com/eclipse-dataplane-signaling/dataplane-signaling/blob/main/docs/signaling.md'
+  url: 'https://eclipse-dataplane-signaling.github.io/dataplane-signaling/HEAD/'
