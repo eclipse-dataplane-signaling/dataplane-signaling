@@ -743,7 +743,7 @@ Registration MAY be performed multiple times to update information. Updates foll
 key rotation can be achieved by updating registrations.
 
 Since the Data Plane Signaling API is bidirectional, security SHOULD be enforced on both the [=Control Plane=] and
-[=Data Plane=]. This can be achieved at the networking layer or by using a mutual [authorization profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles). The
+[=Data Plane=]. This can be achieved at the networking layer or by using a mutual [authorization profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles) [[dps-profiles]]. The
 registration process is designed to convey data required to bootstrap authorization.
 
 Note that the registration process granularity is not defined by this specification and is implementation-specific. For
@@ -762,7 +762,7 @@ The data plane registration message object contains the following properties:
 | **Schema**   | [JSON Schema](./schemas/DataPlaneRegistrationMessage.schema.json)                                   |
 | **REQUIRED** | - `dataplaneId`: the data plane id                                                                  |
 |              | - `endpoint`: The data plane signaling endpoint.                                                    |
-|              | - `profiles`: An array of one or more strings corresponding to supported [transfer profiles](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#transfer-profile-registry).        |
+|              | - `profiles`: An array of one or more strings corresponding to supported [transfer profiles](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#transfer-profile-registry) [[dps-profiles]]. |
 | **OPTIONAL** | - `authorization`: an authorization object.                                                         |
 |              | - `labels`: an array of one or more strings corresponding to labels associated with the data plane. |
 
@@ -788,12 +788,12 @@ The following is a non-normative example of a Data Plane registration data objec
 ##### Transfer Profiles
 
 Transfer profiles are defined in the [Data Plane Signaling Profiles](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#transfer-profile-registry)
-specification. Dataspaces MAY also define additional transfer profiles.
+specification [[dps-profiles]]. Dataspaces MAY also define additional transfer profiles.
 
 ##### Authorization Object
 
 The authorization object contains one mandatory property, `type`, which identifies a supported
-[Authorization Profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles), and MAY
+[Authorization Profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles) [[dps-profiles]], and MAY
 include additional properties specific to that profile.
 
 #### Configuration-based Registration
@@ -862,7 +862,7 @@ The following is a non-normative example of a Control Plane registration data ob
 ##### Authorization Object
 
 The authorization object contains one mandatory property, `type`, which identifies a supported
-[Authorization Profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles), and MAY
+[Authorization Profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles) [[dps-profiles]], and MAY
 include additional properties specific to that profile.
 
 #### Configuration-based Registration
