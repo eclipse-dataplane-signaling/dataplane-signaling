@@ -63,7 +63,8 @@ A [=Data Flow=] is defined as a state machine. [=Data Flow=] state transitions r
 
 The [=Data Flow=] state machine is defined by the following states and transitions, which implementations MUST support:
 
-```mermaid
+<figure>
+<pre class="mermaid">
 stateDiagram-v2
     [*] --> INITIALIZED
     INITIALIZED --> PREPARING: Prepare (Control Plane)
@@ -76,7 +77,9 @@ stateDiagram-v2
     SUSPENDED --> STARTED
     COMPLETED --> [*]
     TERMINATED --> [*]
-```
+</pre>
+<figcaption>Data Flow state machine</figcaption>
+</figure>
 
 Note: Any state can transition to `TERMINATED` (Not shown for simplicity)
 
@@ -106,7 +109,8 @@ the efficient handling of long-running processes. All other transitions MUST be 
 In many scenarios, a [=Data Plane=] MAY immediately transition from its INITIALIZED state to either the STARTED or PREPARED
 state. In these cases, the transitions happen synchronously and can be represented in compact form as follows:
 
-```mermaid
+<figure>
+<pre class="mermaid">
 stateDiagram-v2
     [*] --> INITIALIZED
     INITIALIZED --> PREPARED: Prepare (Control Plane)
@@ -117,7 +121,9 @@ stateDiagram-v2
     SUSPENDED --> STARTED
     COMPLETED --> [*]
     TERMINATED --> [*]
-```
+</pre>
+<figcaption>Data Flow state machine with synchronous transitions</figcaption>
+</figure>
 
 Note: Any state can transition to `TERMINATED` (Not shown for simplicity)
 
@@ -159,7 +165,8 @@ requires the consumer control plane to issue a `prepare` request to the [=Data P
 transitions to PREPARED, it will respond to the control plane with the `DataAddress` the provider [=Data Plane=] will
 use to push data to the consumer. The complete [=Data Flow=] sequence is detailed below:
 
-```mermaid
+<figure>
+<pre class="mermaid">
 sequenceDiagram
     participant cdp as Consumer Data Plane
     participant ccp as Consumer Control Plane
@@ -177,7 +184,9 @@ sequenceDiagram
     pdp ->> pcp: /completed
     pcp -->> ccp: TransferCompletionMessage
     ccp ->> cdp: /completed
-```
+</pre>
+<figcaption>Message sequence for provider push transfers</figcaption>
+</figure>
 
 Note the transition to the PREPARED and STARTED states can be completed synchronously and returned as part of the
 response to the consumer request. Or, the transitions can be completed asynchronously, and the response delivered as a
@@ -195,7 +204,8 @@ provider [=Data Plane=] as part of the transition to the STARTED state. The cons
 `DataAddress` from its control plane via a start message and can initiate the wire protocol. This sequence is
 illustrated in the following diagram:
 
-```mermaid
+<figure>
+<pre class="mermaid">
 sequenceDiagram
     participant cdp as Consumer Data Plane
     participant ccp as Consumer Control Plane
@@ -213,7 +223,9 @@ sequenceDiagram
     cdp ->> ccp: /completed
     ccp -->> pcp: TransferCompletionMessage
     pcp ->> pdp: /completed
-```
+</pre>
+<figcaption>Message sequence for consumer pull transfers</figcaption>
+</figure>
 
 DSP messages are shown with a dotted line.
 
@@ -227,7 +239,8 @@ is initiated by the Provider or the Consumer:
 
 #### Provider Push - Provider Suspend/Start
 
-```mermaid
+<figure>
+<pre class="mermaid">
 sequenceDiagram
       participant CDP as Consumer Data Plane             
       participant CCP as Consumer Control Plane             
@@ -240,11 +253,14 @@ sequenceDiagram
       CCP->>CDP: DataFlowResumeMessage  
       CCP-->>PCP: TransferStartMessage + DataAddress (DSP)
       PCP->>PDP: DataFlowResumeMessage + DataAddress 
-```
+</pre>
+<figcaption>Provider push transfer suspended and resumed by the provider</figcaption>
+</figure>
 
 #### Provider Push - Consumer Suspend/Start
 
-```mermaid
+<figure>
+<pre class="mermaid">
 sequenceDiagram                 
       participant CDP as Consumer Data Plane             
       participant CCP as Consumer Control Plane             
@@ -256,11 +272,14 @@ sequenceDiagram
       CCP->>CDP: DataFlowResumeMessage  
       CCP-->>PCP: TransferStartMessage + DataAddress (DSP)  
       PCP->>PDP: DataFlowResumeMessage + DataAddress  
-```
+</pre>
+<figcaption>Provider push transfer suspended and resumed by the consumer</figcaption>
+</figure>
 
 #### Consumer Pull - Provider Suspend/Start
 
-```mermaid
+<figure>
+<pre class="mermaid">
 sequenceDiagram                 
       participant CDP as Consumer Data Plane             
       participant CCP as Consumer Control Plane             
@@ -272,11 +291,14 @@ sequenceDiagram
       PCP->>PDP: DataFlowResumeMessage  
       PCP-->>CCP: TransferStartMessage + DataAddress (DSP)  
       CCP->>CDP: DataFlowResumeMessage + DataAddress  
-```
+</pre>
+<figcaption>Consumer pull transfer suspended and resumed by the provider</figcaption>
+</figure>
 
 #### Consumer Pull - Consumer Suspend/Start
 
-```mermaid
+<figure>
+<pre class="mermaid">
 sequenceDiagram                 
       participant CDP as Consumer Data Plane             
       participant CCP as Consumer Control Plane             
@@ -289,7 +311,9 @@ sequenceDiagram
       PCP->>PDP: DataFlowResumeMessage
       PCP-->>CCP: TransferStartMessage + DataAddress (DSP)
       CCP->>CDP: DataFlowResumeMessage + DataAddress
-```
+</pre>
+<figcaption>Consumer pull transfer suspended and resumed by the consumer</figcaption>
+</figure>
 
 ## Data Flow API
 
