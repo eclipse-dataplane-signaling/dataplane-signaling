@@ -1,10 +1,10 @@
-# Data Plane Signaling
+# Introduction
 
 Data Plane Signaling is an interoperable protocol and API used by connector control plane and data plane services to
 execute data transfers. Its goal is to enable an ecosystem of compatible control plane and data plane implementations
 that can be combined to meet the requirements of different dataspace use cases.
 
-## Terminology
+# Terminology
 
 The following terms are used to describe concepts in this specification.
 
@@ -19,7 +19,7 @@ The following terms are used to describe concepts in this specification.
   by the DSP Specification.
 - <dfn>Wire Protocol</dfn>: A protocol such as MQTT, AMQP, or an HTTP REST API that governs the exchange of data.
 
-## Base Concepts
+# Base Concepts
 
 The DSP Specification models consumer access to a provider dataset in the [=Control Plane=] as
 a [=Transfer Process=].
@@ -27,7 +27,7 @@ The
 [=Wire Protocol=] operations in the [=Data Plane=] that facilitate data exchange are modeled as a [=Data Flow=]. A
 [=Data Flow=] represents the current state of the physical data transfer.
 
-### Data Transfer Types
+## Data Transfer Types
 
 A [=Data Flow=] is one of two data transfer types as defined in
 the [DSP Specification](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/#data-transfer-types):
@@ -42,24 +42,24 @@ to a consumer HTTP endpoint.
 Examples of pull data transfers include an event stream that is published to a provider-supplied channel and accessed by
 a consumer subscriber, or a provider HTTP REST API invoked by a consumer client.
 
-#### Finite vs Non-Finite Data
+### Finite vs Non-Finite Data
 
 DSP further
 distinguishes [Finite and Non-Finite Data](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/#finite-and-non-finite-data).
 Finite data has a demarcated end, for example, a file or set of files. Non-Finite data has no specified end. It could be
 an ongoing event stream or an HTTP REST API.
 
-#### Back Channels
+### Back Channels
 
 Some wire protocols have the concept of a back channel. For example, a notification system implemented as an event
 stream can have a reply queue for event consumers to provide response data. Back channels can exist for push or pull
 transfer types. However, back channel endpoints are always supplied and managed by the provider.
 
-## Data Flow State Machine
+# Data Flow State Machine
 
 A [=Data Flow=] is defined as a state machine. [=Data Flow=] state transitions result in wire protocol operations.
 
-### State Machine Definition
+## State Machine Definition
 
 The [=Data Flow=] state machine is defined by the following states and transitions, which implementations MUST support:
 
@@ -97,14 +97,14 @@ Note: Any state can transition to `TERMINATED` (Not shown for simplicity)
 
 Terminal states are final; the state machine MUST NOT transition to another state.
 
-### Asynchronous Transitions
+## Asynchronous Transitions
 
 Under normal operation, a `prepare` request sent from the [=Control Plane=] to the [=Data Plane=] will result in the
 state machine transitioning from its INITIALIZED state to PREPARED. Similarly, a start request will result in the state
 machine transitioning from its INITIALIZED state to STARTED. These transitions MAY happen asynchronously to allow for
 the efficient handling of long-running processes. All other transitions MUST be performed synchronously.
 
-### Synchronous Operation
+## Synchronous Operation
 
 In many scenarios, a [=Data Plane=] MAY immediately transition from its INITIALIZED state to either the STARTED or PREPARED
 state. In these cases, the transitions happen synchronously and can be represented in compact form as follows:
@@ -127,12 +127,12 @@ stateDiagram-v2
 
 Note: Any state can transition to `TERMINATED` (Not shown for simplicity)
 
-## Protocol Messaging
+# Protocol Messaging
 
 Data Plane Signaling messages are mapped to state machine transitions in the same way for push and pull data transfer
 types. The difference lies in when [Data Addresses](#data-address) are transmitted.
 
-### Data Address
+## Data Address
 
 A `DataAddress` conveys information to access a [=Wire Protocol=] endpoint. The `DataAddress` can contain an
 authorization token. Implementations MUST support `DataAddress` serialization as defined by the DSP specification. The
@@ -158,7 +158,7 @@ following is a non-normative example of a `DataAddress`:
 }
 ```
 
-### Push Protocol Messaging
+## Push Protocol Messaging
 
 A push transfer type uses a [=Wire protocol=] that allows a provider to send data to a consumer-supplied endpoint. This
 requires the consumer control plane to issue a `prepare` request to the [=Data Plane=]. When the [=Data Plane=]
@@ -196,7 +196,7 @@ Note also, that the response signals (`/prepared`, `/started`, `/completed`) onl
 in [asynchronous transitions](#asynchronous-transitions). Implementations that
 use [synchronous operations](#synchronous-operation) MAY simply return the appropriate HTTP success codes.
 
-### Pull Protocol Messaging
+## Pull Protocol Messaging
 
 The pull transfer type uses a wire protocol that allows the consumer to initiate the transfer by sending a request to a
 provider endpoint. The flow is similar to the push type, except the `DataAddress` is generated by the
@@ -229,7 +229,7 @@ sequenceDiagram
 
 DSP messages are shown with a dotted line.
 
-### Data Flow Suspension/Resumption
+## Data Flow Suspension/Resumption
 
 A STARTED Data Flow can be suspended at any time and resumed later. While a Data Flow is in the SUSPENDED state, no data
 is transferred. The `resume` signal can only be triggered by the same party that initiated the `suspend` signal.
@@ -237,7 +237,7 @@ is transferred. The `resume` signal can only be triggered by the same party that
 The following sequence diagrams illustrate the different flow types (PUSH and PULL) and identify whether the suspension
 is initiated by the Provider or the Consumer:
 
-#### Provider Push - Provider Suspend/Start
+### Provider Push - Provider Suspend/Start
 
 <figure>
 <pre class="mermaid">
@@ -257,7 +257,7 @@ sequenceDiagram
 <figcaption>Provider push transfer suspended and resumed by the provider</figcaption>
 </figure>
 
-#### Provider Push - Consumer Suspend/Start
+### Provider Push - Consumer Suspend/Start
 
 <figure>
 <pre class="mermaid">
@@ -276,7 +276,7 @@ sequenceDiagram
 <figcaption>Provider push transfer suspended and resumed by the consumer</figcaption>
 </figure>
 
-#### Consumer Pull - Provider Suspend/Start
+### Consumer Pull - Provider Suspend/Start
 
 <figure>
 <pre class="mermaid">
@@ -295,7 +295,7 @@ sequenceDiagram
 <figcaption>Consumer pull transfer suspended and resumed by the provider</figcaption>
 </figure>
 
-#### Consumer Pull - Consumer Suspend/Start
+### Consumer Pull - Consumer Suspend/Start
 
 <figure>
 <pre class="mermaid">
@@ -315,20 +315,20 @@ sequenceDiagram
 <figcaption>Consumer pull transfer suspended and resumed by the consumer</figcaption>
 </figure>
 
-## Data Flow API
+# Data Flow API
 
 The [=Data Flow=] API comprises separate [=Data Plane=] and [=Control Plane=] endpoints.
 
-### Base URL
+## Base URL
 
 All endpoint URLs in this specification are relative. The base URL MUST use the HTTPS scheme. The base URL is
 implementation-specific and can include additional context information such as a sub-path that indicates a version.
 
-### Data Plane Endpoint
+## Data Plane Endpoint
 
 The Data Plane Endpoint is used by the [=Control Plane=] to manage [=Data Flows=].
 
-#### Prepare
+### Prepare
 
 The `prepare` request signals to the [=Data Plane=] to initialize a [=Data Flow=] and any resources required for data
 transfer. The request results in a state machine transition to PREPARING or PREPARED. If the state machine transitions
@@ -343,7 +343,7 @@ machine transitions to PREPARED, the [=Data Plane=] MUST return HTTP 200 OK and 
 | **Request**     | [`DataFlowPrepareMessage`](#dataflowpreparemessage)                                                                                                                   |
 | **Response**    | `HTTP 200` with a [`DataFlowStatusMessage`](#dataflowstatusmessage) OR `HTTP 202` with a [`DataFlowStatusMessage`](#dataflowstatusmessage) OR `HTTP 4xx Client Error` |
 
-##### DataFlowPrepareMessage
+#### DataFlowPrepareMessage
 
 |               |                                                                                                                        |
 |---------------|------------------------------------------------------------------------------------------------------------------------|
@@ -388,7 +388,7 @@ The following is a non-normative example of a `DataFlowPrepareMessage`:
 }
 ```
 
-##### DataFlowStatusMessage
+#### DataFlowStatusMessage
 
 |              |                                                                                                                                     |
 |--------------|-------------------------------------------------------------------------------------------------------------------------------------|
@@ -410,7 +410,7 @@ The following is a non-normative example of a `DataFlowStatusMessage`:
 }
 ```
 
-#### Start
+### Start
 
 The `start` request signals to the provider [=Data Plane=] to begin a data transfer. The request results in a state
 machine transition to STARTING or STARTED. If the state machine transitions to STARTING, the [=Data Plane=] MUST return
@@ -426,7 +426,7 @@ containing a
 | **Request**     | [`DataFlowStartMessage`](#dataflowstartmessage)                                                                                                                        |
 | **Response**    | `HTTP 200` with a [`DataFlowStatusMessage`](#dataflowstatusmessage) OR `HTTP 202` with a [`DataFlowStatusMessage`](#dataflowstatusmessage) OR `HTTP 4xx Client Error`. |
 
-##### DataFlowStartMessage
+#### DataFlowStartMessage
 
 |              |                                                                                                                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -493,7 +493,7 @@ The following is a non-normative example of a `DataFlowStartMessage` for a provi
 }
 ```
 
-#### Started Notification
+### Started Notification
 
 The `started` request signals to the consumer [=Data Plane=] that a data transmission has begun and that
 a [state transition](#data-flow-state-machine) is triggered. For pull transfers, this indicates the
@@ -509,7 +509,7 @@ This signal occurs exclusively on the consumer side.
 | **Request**     | [`DataFlowStartedNotificationMessage`](#dataflowstartednotificationmessage) |
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error`.                                      |
 
-##### DataFlowStartedNotificationMessage
+#### DataFlowStartedNotificationMessage
 
 |              |                                                                                                                                                                              |
 |--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -547,7 +547,7 @@ The following is a non-normative example of a `DataFlowStartedNotificationMessag
 > provider data plane happens after `/prepare`, but before `/:id/started`, and the provider data plane can already have
 > started sending data at that time.
 
-#### Suspend
+### Suspend
 
 The `suspend` request signals to the [=Data Plane=] to suspend a data transfer.
 
@@ -558,7 +558,7 @@ The `suspend` request signals to the [=Data Plane=] to suspend a data transfer.
 | **Request**     | [`DataFlowSuspendMessage`](#dataflowsuspendmessage) |
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error`               |
 
-##### DataFlowSuspendMessage
+#### DataFlowSuspendMessage
 
 |              |                                                                       |
 |--------------|-----------------------------------------------------------------------|
@@ -575,7 +575,7 @@ The following is a non-normative example of a `DataFlowSuspendMessage`:
 }
 ```
 
-#### Resume
+### Resume
 
 The `resume` request signals to the [=Data Plane=] to resume a data transfer.
 
@@ -586,7 +586,7 @@ The `resume` request signals to the [=Data Plane=] to resume a data transfer.
 | **Request**     | [`DataFlowResumeMessage`](#dataflowresumemessage)                                              |
 | **Response**    | `HTTP 200` with a [`DataFlowStatusMessage`](#dataflowstatusmessage) OR `HTTP 4xx Client Error` |
 
-##### DataFlowResumeMessage
+#### DataFlowResumeMessage
 
 |              |                                                                                                                          |
 |--------------|--------------------------------------------------------------------------------------------------------------------------|
@@ -602,7 +602,7 @@ The following is a non-normative example of a `DataFlowResumeMessage`:
 }
 ```
 
-#### Terminate
+### Terminate
 
 The `terminate` request signals to the [=Data Plane=] to terminate a data transfer.
 
@@ -613,7 +613,7 @@ The `terminate` request signals to the [=Data Plane=] to terminate a data transf
 | **Request**     | [`DataFlowTerminateMessage`](#dataflowterminatemessage) |
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error`                   |
 
-##### DataFlowTerminateMessage
+#### DataFlowTerminateMessage
 
 |              |                                                                        |
 |--------------|------------------------------------------------------------------------|
@@ -630,7 +630,7 @@ The following is a non-normative example of a `DataFlowTerminateMessage`:
 }
 ```
 
-#### Completed
+### Completed {#data-plane-completed}
 
 The `completed` request signals to the [=Data Plane=] that a data transmission has completed normally. For consumer pull
 transmissions, the `completed` request is sent to the provider data plane. For provider push transmissions the
@@ -644,7 +644,7 @@ signal is sent to the consumer data plane.
 | **Request**     | Empty body                            |
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error` |
 
-#### Status
+### Status
 
 The `status` request returns a representation of the [=Data Flow=].
 
@@ -655,7 +655,7 @@ The `status` request returns a representation of the [=Data Flow=].
 | **Request**     | Empty body                                                                                                     |
 | **Response**    | `HTTP 200` with a [`DataFlowStatusResponseMessage`](#dataflowstatusresponsemessage) OR `HTTP 4xx Client Error` |
 
-##### DataFlowStatusResponseMessage
+#### DataFlowStatusResponseMessage
 
 |              |                                                                    |
 |--------------|--------------------------------------------------------------------|
@@ -672,14 +672,14 @@ The following is a non-normative example of a `DataFlowStatusResponseMessage`:
 }
 ```
 
-### Control Plane Endpoint
+## Control Plane Endpoint
 
 The Control Plane Endpoint is used by the [=Data Plane=] to make state transition callbacks.
 
 The `:dataFlowId` path parameter in all Control Plane Endpoint URLs MUST equal the `dataFlowId` supplied in the
 originating `DataFlowPrepareMessage` or `DataFlowStartMessage`.
 
-#### Prepared
+### Prepared
 
 The `prepared` request signals to the [=Control Plane=] that the [=Data Flow=] is in the PREPARED state.
 
@@ -690,7 +690,7 @@ The `prepared` request signals to the [=Control Plane=] that the [=Data Flow=] i
 | **Request**     | [`DataFlowStatusMessage`](#dataflowstatusmessage) |
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error`             |
 
-#### Started
+### Started
 
 The `started` request signals to the [=Control Plane=] that the [=Data Flow=] is in the STARTED state.
 
@@ -701,7 +701,7 @@ The `started` request signals to the [=Control Plane=] that the [=Data Flow=] is
 | **Request**     | [`DataFlowStatusMessage`](#dataflowstatusmessage) |
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error`             |
 
-#### Completed
+### Completed {#control-plane-completed}
 
 The `completed` request signals to the [=Control Plane=] that the [=Data Flow=] is in the COMPLETED state.
 
@@ -712,7 +712,7 @@ The `completed` request signals to the [=Control Plane=] that the [=Data Flow=] 
 | **Request**     | [`DataFlowStatusMessage`](#dataflowstatusmessage) |
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error`             |
 
-#### Errored
+### Errored
 
 The `errored` request notifies the [=Control Plane=] that a non-recoverable error has occurred at the [=Wire Protocol=]
 layer. This request does not cause a state transition. The [=Control Plane=] MUST NOT propagate this event to the
@@ -738,7 +738,7 @@ close is not.
 | **Request**     | [`DataFlowStatusMessage`](#dataflowstatusmessage)|
 | **Response**    | `HTTP 200` OR `HTTP 4xx Client Error`            |
 
-#### Agreement retrieval
+### Agreement retrieval
 
 The [=Data Plane=] MAY request the [=Control Plane=] for the agreement that is associated with the transfer.
 
@@ -749,7 +749,7 @@ The [=Data Plane=] MAY request the [=Control Plane=] for the agreement that is a
 | **Request**     |                                                                                       |
 | **Response**    | `HTTP 200` with an [AgreementResponse](#agreementresponse) OR `HTTP 4xx Client Error` |
 
-##### AgreementResponse
+#### AgreementResponse
 
 |            |                                                        |
 |------------|--------------------------------------------------------|
@@ -757,7 +757,7 @@ The [=Data Plane=] MAY request the [=Control Plane=] for the agreement that is a
 
 Note that the agreement response schema reuses the `Agreement` schema definition as specified in the DSP.
 
-## Registration
+# Registration
 
 Registration is the process where a [=Data Plane=] is registered with the [=Control Plane=] and vice versa. Registration
 can be performed through configuration, via an endpoint, or both. This section describes the registration process for
@@ -773,11 +773,11 @@ registration process is designed to convey data required to bootstrap authorizat
 Note that the registration process granularity is not defined by this specification and is implementation-specific. For
 example, a registration MAY be per deployment or per participant in a multi-participant deployment.
 
-### Data Plane Registration
+## Data Plane Registration
 
 Data Plane registration is the process where a [=Data Plane=] is registered with the [=Control Plane=].
 
-#### The Data Plane Registration Message
+### The Data Plane Registration Message
 
 The data plane registration message object contains the following properties:
 
@@ -809,23 +809,23 @@ The following is a non-normative example of a Data Plane registration data objec
 }
 ```
 
-##### Transfer Profiles
+#### Transfer Profiles
 
 Transfer profiles are defined in the [Data Plane Signaling Profiles](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#transfer-profile-registry)
 specification [[dps-profiles]]. Dataspaces MAY also define additional transfer profiles.
 
-##### Authorization Object
+#### Authorization Object {#data-plane-authorization-object}
 
 The authorization object contains one mandatory property, `type`, which identifies a supported
 [Authorization Profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles) [[dps-profiles]], and MAY
 include additional properties specific to that profile.
 
-#### Configuration-based Registration
+### Configuration-based Registration {#data-plane-configuration-based-registration}
 
 A [=Control Plane=] implementation MAY support registration through configuration. In this scenario, the way
 configuration is applied is implementation-specific.
 
-#### Registration and update endpoint
+### Registration and update endpoint
 
 A [=Control Plane=] implementation MAY support registration through an endpoint. The endpoint is defined as follows:
 
@@ -845,7 +845,7 @@ participant ID to which the registration applies or the API version.
 
 Subsequent calls to this endpoint with the same `dataplaneId` will update the registration.
 
-##### Deletion
+#### Deletion {#data-plane-deletion}
 
 If the [=Control Plane=] implementation supports endpoint registration, it MUST support endpoint deletion defined as
 follows:
@@ -856,11 +856,11 @@ follows:
 | **URL Path**    | `/dataplanes/:dataplaneId`            |
 | **Response**    | `HTTP 204` OR `HTTP 4xx Client Error` |
 
-### Control Plane Registration
+## Control Plane Registration
 
 Control Plane registration is the process where a [=Control Plane=] is registered with the [=Data Plane=].
 
-#### The Control Plane Registration Type
+### The Control Plane Registration Type
 
 The control plane registration object contains the following properties:
 
@@ -883,18 +883,18 @@ The following is a non-normative example of a Control Plane registration data ob
 }
 ```
 
-##### Authorization Object
+#### Authorization Object {#control-plane-authorization-object}
 
 The authorization object contains one mandatory property, `type`, which identifies a supported
 [Authorization Profile](https://eclipse-dataplane-signaling.github.io/profiles/HEAD/#authorization-profiles) [[dps-profiles]], and MAY
 include additional properties specific to that profile.
 
-#### Configuration-based Registration
+### Configuration-based Registration {#control-plane-configuration-based-registration}
 
 A [=Data Plane=] implementation MAY support registration through configuration. In this scenario, the way configuration
 is applied is implementation-specific.
 
-#### Endpoint Registration
+### Endpoint Registration
 
 A [=Data Plane=] implementation MAY support registration through an endpoint. The endpoint is defined as follows:
 
@@ -913,7 +913,7 @@ participant ID to which the registration applies.
 
 Subsequent calls of this endpoint with the same `controlplaneId` will update the registration.
 
-##### Deletion
+#### Deletion {#control-plane-deletion}
 
 If the [=Data Plane=] implementation supports endpoint registration, it MUST support endpoint deletion defined as
 follows:
