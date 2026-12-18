@@ -1,8 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://w3id.org/dspace-sig/v1.0/ControlPlaneRegistrationMessage.schema.json",
   "type": "object",
   "title": "ControlPlaneRegistrationMessage",
-  "required": ["controlplaneId", "endpoint", "authorization"],
+  "required": ["controlplaneId", "endpoint"],
   "properties": {
     "controlplaneId": {
       "type": "string",
@@ -13,7 +14,7 @@
       "type": "string",
       "description": "The base URL of the control plane's Signaling API endpoint",
       "format": "uri",
-      "examples": ["https://dataplane.example.com/api/v1/signaling"]
+      "examples": ["https://controlplane.example.com/api/v1/signaling"]
     },
     "authorization": {
       "$ref": "https://w3id.org/dspace-sig/v1.0/AuthorizationEntry.schema.json",
