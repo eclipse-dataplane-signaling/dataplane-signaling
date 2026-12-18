@@ -86,10 +86,20 @@
                     status: "unofficial",
                     publisher: "Eclipse Dataspace Working Group",
                 },
+                "dps-profiles": {
+                    title: "Data Plane Signaling Profiles",
+                    href: "https://eclipse-dataplane-signaling.github.io/profiles/HEAD/",
+                    status: "unofficial",
+                    publisher: "Eclipse Dataspace Working Group",
+                },
             },
         };
     </script>
     <title>Data Plane Signaling release 1.0-RC4</title>
+    <style>
+        /* W3C base.css sets "figure pre { display: table }", which shrinks Mermaid SVGs to 300px */
+        figure pre.mermaid { display: block; }
+    </style>
 </head>
 <body>
 <p class="copyright">
@@ -113,14 +123,10 @@
     </p>
 </section>
 
-<section data-include="specifications/signaling.md" data-include-format="markdown">
+<section data-include="specifications/signaling.md" data-include-format="markdown" data-include-replace="true">
 </section>
 
 <section id='conformance'></section>
-
-<section id="tof" class="appendix">
-    <h1>Notes</h1>
-</section>
 
 </body>
 </html>
